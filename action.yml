@@ -217,10 +217,12 @@ outputs:
     value: ${{ steps.scan.outputs.scan-status }}
   blocking-applied:
     description: >-
-      `true` only when your organisation's pull-request policy actually gated this run: blocking
-      enabled, source permitted to block, and a usable merge-base baseline to compare against.
-      `false` covers both "not configured to block" and "configured to, but this run could not" —
-      see `blocking-skipped-reason`, which is set only for the second.
+      `true` when your organisation's pull-request policy could judge this run: blocking enabled,
+      source permitted to block, and a usable merge-base baseline to compare against. The step
+      REPORTS that verdict (in the log, an annotation and `policy`) and never fails on it: the
+      Visiblaze check on the pull request is the one place the policy decides. Only your own
+      `fail-on` can fail this step. `false` covers both "not configured to block" and "configured
+      to, but this run could not" — see `blocking-skipped-reason`, which is set only for the second.
     value: ${{ steps.scan.outputs.blocking-applied }}
   blocking-skipped-reason:
     description: >-
