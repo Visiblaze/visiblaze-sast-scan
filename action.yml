@@ -87,6 +87,15 @@ inputs:
       than what you scanned means real fixes are never marked resolved.
     required: false
     default: ""
+  blocking:
+    description: >-
+      Who fails the pull request on your organisation's pull-request policy. `scanner` (default):
+      this step does, as every earlier version did. `visiblaze-check`: this step only reports the
+      policy's verdict, and the Visiblaze check on the pull request decides. Set it only together
+      with the Visiblaze verdict step (the workflow Visiblaze generates does both), so the policy is
+      never left with nobody enforcing it.
+    required: false
+    default: scanner
   fail-on:
     description: >-
       Fail the job when a finding at or above this severity is present: critical, high, medium or
@@ -218,10 +227,9 @@ outputs:
   blocking-applied:
     description: >-
       `true` when your organisation's pull-request policy could judge this run: blocking enabled,
-      source permitted to block, and a usable merge-base baseline to compare against. The step
-      REPORTS that verdict (in the log, an annotation and `policy`) and never fails on it: the
-      Visiblaze check on the pull request is the one place the policy decides. Only your own
-      `fail-on` can fail this step. `false` covers both "not configured to block" and "configured
+      source permitted to block, and a usable merge-base baseline to compare against. With
+      `blocking: scanner` (default) this step fails on that verdict; with `blocking: visiblaze-check`
+      it only reports it and the Visiblaze check on the pull request decides. `false` covers both "not configured to block" and "configured
       to, but this run could not" — see `blocking-skipped-reason`, which is set only for the second.
     value: ${{ steps.scan.outputs.blocking-applied }}
   blocking-skipped-reason:
@@ -245,6 +253,7 @@ runs:
         IN_PATH: ${{ inputs.path }}
         IN_SCOPE: ${{ inputs.scope }}
         IN_FAIL_ON: ${{ inputs.fail-on }}
+        IN_BLOCKING: ${{ inputs.blocking }}
         FAIL_ON_ERROR: ${{ inputs.fail-on-error }}
         IN_MODE: ${{ inputs.mode }}
         IN_RULES_VERSION: ${{ inputs.rules-version }}
@@ -620,6 +629,9 @@ runs:
           ARGS+=(--scope "${IN_SCOPE}")
         fi
         [ -n "${IN_FAIL_ON}" ] && ARGS+=(--fail-on "${IN_FAIL_ON}")
+        # Only the non-default value is passed: a scanner older than the flag rejects it (exit 2,
+        # which reads as a policy block), and the default needs no flag to mean "scanner".
+        [ "${IN_BLOCKING:-scanner}" = "visiblaze-check" ] && ARGS+=(--blocking visiblaze-check)
 
         # --api is passed on BOTH paths, and --dry-run alone decides whether anything is
         # uploaded. The scanner computes `reporting := api != "" && !dryRun`, so "uploads
