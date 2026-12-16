@@ -23,7 +23,7 @@ jobs:
       contents: read
       id-token: write        # required — this is how the action authenticates
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           # A pull-request checkout is one commit deep by default, and the merge base cannot be
           # computed from one commit. Without history the scan still runs, but every finding looks
@@ -109,8 +109,9 @@ Every binary the action executes is version-pinned and SHA-256 verified before i
 
 `dry-run: true` prints the exact payload without sending it, so you can check this yourself.
 
-The action reads. It does not write, comment, annotate, or open pull requests. The only effect it
-can have on your pipeline is an exit code.
+The action reads. It does not write, comment, or open pull requests. On a pull request it marks its
+findings on the changed files (GitHub annotations, at most 7 findings per level, the rest counted in
+one notice). The only effect it can have on your pipeline is an exit code.
 
 On a pull request it also analyses your merge base, to tell findings this change introduced from
 findings the branch already had. **That second analysis is uploaded nowhere.** It exists only to be
@@ -187,7 +188,7 @@ organisation's and lives in Visiblaze. Either can fail a build, and the message 
 | Input | Required | Default | Notes |
 |---|---|---|---|
 | `tenant` | yes | — | Findings posted against the wrong tenant are not fixed by re-running |
-| `api-url` | yes | — | Region-specific; you get the exact URL when your org is authorised |
+| `api-url` | no | the release's default endpoint, if it has one | The endpoint your Visiblaze console shows: the origin (`https://host`) or a full Visiblaze ingest URL; the action appends its route. Required while the release has no default (`DEFAULT_API_ORIGIN` in `pins.env`) |
 | `repo-key` | no | this repo's numeric id | Only set it if you know you need to; the server rejects mismatches |
 | `path` | no | `.` | Directory to scan; also becomes the declared coverage |
 | `scope` | no | derived from `path` | Comma-separated; for multi-directory jobs only |
@@ -260,7 +261,7 @@ annotations on pull requests:
       id-token: write          # Visiblaze
       security-events: write   # code scanning upload
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
       - uses: Visiblaze/visiblaze-sast-scan@<commit-sha>
@@ -268,7 +269,7 @@ annotations on pull requests:
           tenant: your-tenant-id
           api-url: https://<your-visiblaze-ingest-endpoint>/v1/code/findings
           sarif-output: visiblaze-sast.sarif
-      - uses: github/codeql-action/upload-sarif@v3
+      - uses: github/codeql-action/upload-sarif@9418214df1f2c4b8128c770156c409013b07d6b9 # v3.39.3
         if: always()             # upload even when the scan failed the build on policy
         with:
           sarif_file: visiblaze-sast.sarif
@@ -340,7 +341,7 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: Visiblaze/visiblaze-sast-scan@<commit-sha>
         with:
           tenant: your-tenant-id

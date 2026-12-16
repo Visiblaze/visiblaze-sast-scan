@@ -9,7 +9,8 @@ shell script to find out what ends up on the machine.
 
 ### Opengrep
 
-- **Version** 1.27.1 (pinned)
+- **Version** 2.1.0 (pinned; a stable release with cross-file taint). Signed by upstream's release
+  workflow from its `main` branch.
 - **Licence** LGPL-2.1
 - **Source** https://github.com/opengrep/opengrep
 - **Role** the static-analysis engine. Runs entirely on your runner and reads your source; nothing
@@ -22,8 +23,8 @@ shell script to find out what ends up on the machine.
 - **Version** 3.1.3 (pinned)
 - **Licence** Apache-2.0
 - **Source** https://github.com/sigstore/cosign
-- **Role** verifies the Opengrep signature. Contacts `rekor.sigstore.dev` to do so — the one
-  outbound request this action makes that is not to Visiblaze.
+- **Role** verifies the Opengrep signature and the Visiblaze scanner's signature. Contacts
+  Sigstore to do so — the one outbound request this action makes that is not to Visiblaze or GitHub.
 - **Verified by** SHA-256 committed in `pins.env`.
 
 ### Visiblaze scanner (`visiblaze-scan`)
@@ -32,9 +33,10 @@ shell script to find out what ends up on the machine.
 - **Licence** proprietary, © Visiblaze
 - **Source** not public. Distributed as a released binary from this repository.
 - **Role** invokes Opengrep with the Visiblaze rule pack, normalises results, and uploads finding
-  metadata. Source code is never uploaded.
-- **Verified by** SHA-256 committed in `pins.env`. The digest lives in this repository rather than
-  in the release, so the action SHA you pin determines the bytes that run.
+  metadata. Source files are never uploaded.
+- **Verified by** SHA-256 committed in `pins.env`, plus a Sigstore signature check against the
+  Visiblaze release workflow identity. The digest lives in this repository rather than in the
+  release, so the action SHA you pin determines the bytes that run.
 
 ## Also used, already present on GitHub-hosted runners
 
